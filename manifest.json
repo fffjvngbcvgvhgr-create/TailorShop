@@ -1,0 +1,16 @@
+{
+  "name": "مساعد الخياط - دفتر التسجيلات",
+  "short_name": "مساعد الخياط",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#4b433b",
+  "background_color": "#e9e3d9",
+  "icons": [
+    {"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}

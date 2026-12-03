@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4b433b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>مساعد الخياط - دفتر التسجيلات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background-color:#e9e3d9;background-image:radial-gradient(#d8cfc2 0.7px,transparent 0.7px),linear-gradient(135deg,#f2ede5,#e4ddd2);background-size:7px 7px,100% 100%;color:#403a34;font-family:Arial,sans-serif}
+header{background:#4b433b;color:#fff;padding:18px 15px;border-radius:0 0 22px 22px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:22px;margin:0;color:#ead6ae}
+.sub{font-size:12px;color:#e8dfd1;margin-top:6px}
+button{border:0;border-radius:12px;padding:12px 15px;font-size:15px;font-weight:bold;cursor:pointer}
+.searchbtn{background:#6b6258;color:#ead6ae;font-size:22px}
+.ruler-decoration{height:20px;margin-top:13px;border-top:2px solid #c9b18a;background:repeating-linear-gradient(90deg,transparent 0 9px,#b9a58a 9px 10px,transparent 10px 19px);position:relative}
+.ruler-decoration:after{content:'✂  📏  ✂';position:absolute;left:12px;top:1px;font-size:12px;color:#ead6ae;letter-spacing:8px}
+.panel{box-shadow:0 4px 14px #766b5b12}
+.customer{box-shadow:0 3px 10px #766b5b12}
+main{padding:15px;max-width:1100px;margin:auto}
+nav{display:flex;gap:10px;margin:14px 0}
+nav button{flex:1;background:#fff;color:#4b433b;border:1px solid #d9d1c6}
+nav button.active,.primary{background:#c9b18a;color:#4b433b}
+.panel{background:white;border:1px solid #ddd5ca;border-radius:17px;padding:14px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 12px}
+input,textarea{font:inherit;border:1px solid #d2c9bd;border-radius:10px;padding:11px;background:#fff;color:#403a34;width:100%;min-width:0}
+input:focus,textarea:focus{outline:2px solid #c9b18a}
+.searcharea{display:none;margin-top:12px}
+.searcharea.show{display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.actions button{flex:1}
+.horizontal{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;touch-action:pan-x}
+.cell{flex:0 0 95px;border:1px solid #ddd5ca;border-radius:10px;padding:9px;background:#fbf8f2}
+.cell.name{flex-basis:190px}
+.cell label{display:block;font-size:11px;color:#756b60;margin-bottom:7px}
+.cell input{padding:9px;font-size:14px}
+.formrow{display:flex;gap:9px;overflow-x:auto;padding:3px 2px 12px;touch-action:pan-x}
+.formrow .field{flex:0 0 105px}
+.formrow .field.name{flex-basis:220px}
+.field label{display:block;font-size:12px;margin-bottom:6px;color:#756b60}
+textarea{min-height:90px;resize:vertical}
+.star{color:#c49b32;font-size:20px}
+.customer{border:1px solid #ddd5ca;border-radius:13px;padding:10px;margin-bottom:10px;background:#fff}
+.customerhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.customerhead strong{font-size:14px}
+.small{font-size:12px;color:#756b60}
+.status{font-size:12px;background:#eee8df;padding:5px 8px;border-radius:8px}
+.hidden{display:none}
+.save{width:100%;margin-top:10px}
+.danger{background:#f5e5e3;color:#8a3029}
+.empty{text-align:center;color:#756b60;padding:25px}
+footer{text-align:center;color:#8b8176;font-size:12px;padding:15px}
+
+.pattern-overlay{display:none;position:fixed;inset:0;background:#0009;z-index:9999;align-items:center;justify-content:center;padding:18px}
+.pattern-box{width:100%;max-width:360px;background:#f7f3ec;border:2px solid #c9b18a;border-radius:20px;padding:20px;text-align:center;box-shadow:0 10px 35px #0004}
+.pattern-box h2{color:#4b433b}
+.pattern-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:250px;margin:20px auto}
+.patternDot{width:62px;height:62px;border-radius:50%;background:#fff;border:2px solid #9b8d7a;color:#4b433b;font-size:20px}
+.patternDot.selected{background:#c9b18a;border:3px solid #4b433b}
+.pattern-status{font-size:14px;color:#665b4e;margin:12px 0;min-height:22px}
+
+
+.pattern-box svg{width:100%;max-width:300px;display:block;margin:12px auto;touch-action:none;background:#fff;border-radius:18px}
+.pattern-box svg circle{fill:#fff;stroke:#8e806e;stroke-width:4}
+.pattern-box svg circle.active{fill:#c9b18a;stroke:#4b433b;stroke-width:5}
+.pattern-box svg text{font-size:13px;fill:#4b433b;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.theme-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.theme-choice{border:2px solid #ddd;border-radius:12px;padding:12px 5px;background:#fff}
+.theme-swatch{display:block;height:22px;border-radius:7px;margin-bottom:6px}
+
+body{background-color:var(--paper,#e9e3d9);background-image:linear-gradient(135deg,var(--paper,#f2ede5),#e4ddd2)}
+header{background:var(--main,#4b433b)}
+nav button.active,.primary{background:var(--accent,#c9b18a)}
+
+body{
+  color:var(--text,#2B2112)!important;
+  background:var(--paper,#FFF8E8)!important;
+  background-image:linear-gradient(135deg,var(--paper),var(--card))!important;
+}
+header{background:var(--main)!important;color:#fff!important}
+header h1,.sub{color:#fff!important}
+main{color:var(--text)}
+.panel,.customer,.cell{
+  background:var(--card)!important;
+  color:var(--text)!important;
+  border:1px solid var(--border)!important;
+}
+nav button,.theme-choice{
+  background:var(--card)!important;
+  color:var(--text)!important;
+  border:2px solid var(--border)!important;
+}
+nav button.active,.primary{
+  background:var(--accent)!important;
+  color:var(--buttonText)!important;
+  border:1px solid var(--accent)!important;
+}
+button{color:var(--text)}
+button.primary{color:var(--buttonText)!important}
+input,textarea{
+  background:var(--card)!important;
+  color:var(--text)!important;
+  border:1px solid var(--border)!important;
+}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+label,.small,.empty,.cell label,.field label,footer{
+  color:var(--muted)!important;
+}
+.status{background:var(--paper)!important;color:var(--text)!important}
+.danger{background:#B91C1C!important;color:#FFFFFF!important}
+.searchbtn{background:var(--accent)!important;color:var(--buttonText)!important}
+.pattern-box{
+  background:var(--card)!important;
+  color:var(--text)!important;
+  border:2px solid var(--accent)!important;
+}
+.pattern-box h2,.pattern-box p,.pattern-status{color:var(--text)!important}
+.pattern-box svg{background:var(--paper)!important}
+.pattern-box svg polyline{stroke:var(--accent)!important}
+.pattern-box svg circle{
+  fill:var(--card)!important;
+  stroke:var(--accent)!important;
+  stroke-width:5;
+}
+.pattern-box svg circle.active{
+  fill:var(--accent)!important;
+  stroke:var(--text)!important;
+  stroke-width:6;
+}
+.theme-choice{font-weight:bold}
+.theme-swatch{height:28px;border:2px solid var(--border)}
+
+
+
+/* ألوان أنس أحمد الخياط - تصميم متناسق */
+
+/* أسود فحمي هادئ */
+body[data-theme="black"]{
+  --main:#3B3B3B;
+  --paper:#E9E9E9;
+  --card:#F8F8F8;
+  --accent:#555555;
+  --border:#B8B8B8;
+  --text:#242424;
+  --muted:#555555;
+  --buttonText:#FFFFFF;
+}
+
+/* أبيض كريمي */
+body[data-theme="white"]{
+  --main:#E9E5DC;
+  --paper:#F7F5EF;
+  --card:#FFFFFF;
+  --accent:#D8D2C5;
+  --border:#C9C3B8;
+  --text:#292722;
+  --muted:#625E55;
+  --buttonText:#292722;
+}
+
+/* بني محروق */
+body[data-theme="brown"]{
+  --main:#5B3828;
+  --paper:#E8D9CB;
+  --card:#F5E9DD;
+  --accent:#80563D;
+  --border:#B99A7F;
+  --text:#302319;
+  --muted:#604B3B;
+  --buttonText:#FFFFFF;
+}
+
+/* بني فاتح */
+body[data-theme="lightbrown"]{
+  --main:#C18B5A;
+  --paper:#F3E6D7;
+  --card:#FFF8EF;
+  --accent:#B47A49;
+  --border:#D1B18F;
+  --text:#30251D;
+  --muted:#65503D;
+  --buttonText:#FFFFFF;
+}
+
+/* أصفر شمسي وكريمي */
+body[data-theme="yellowbrown"]{
+  --main:#F2C94C;
+  --paper:#FFF4D2;
+  --card:#FFFAE9;
+  --accent:#E5B936;
+  --border:#C7A64B;
+  --text:#29271F;
+  --muted:#5C533B;
+  --buttonText:#29271F;
+}
+
+body[data-theme]{
+  background:var(--paper)!important;
+  background-image:none!important;
+  color:var(--text)!important;
+}
+
+body[data-theme] header,
+body[data-theme] .header{
+  background:var(--main)!important;
+  color:var(--text)!important;
+}
+
+body[data-theme] .panel,
+body[data-theme] .customer,
+body[data-theme] .cell,
+body[data-theme] .pattern-box,
+body[data-theme] .theme-choice,
+body[data-theme] nav button,
+body[data-theme] input,
+body[data-theme] textarea,
+body[data-theme] select{
+  background:var(--card)!important;
+  color:var(--text)!important;
+  border-color:var(--border)!important;
+}
+
+body[data-theme] button,
+body[data-theme] .primary,
+body[data-theme] .searchbtn,
+body[data-theme] .danger,
+body[data-theme] nav button.active{
+  background:var(--accent)!important;
+  color:var(--buttonText)!important;
+  border-color:var(--border)!important;
+}
+
+body[data-theme] label,
+body[data-theme] .muted,
+body[data-theme] small{
+  color:var(--muted)!important;
+}
+
+body[data-theme] *{
+  scrollbar-color:var(--accent) var(--paper);
+}
+
+
+#identitySettings label{display:block;margin:10px 0 6px;font-weight:bold}
+#identitySettings input{margin-bottom:6px}
+#identitySettings .save{width:100%;margin-top:12px}
+#identitySettings input:disabled{background:#eee;color:#555;opacity:1}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div>
+      <h1 id="appBrandTitle">✂ دفتر التسجيلات</h1>
+      <div class="sub" id="appShopSubtitle">دفتر الخياطة الذكي</div>
+    </div>
+    <button class="searchbtn" onclick="toggleSearch()" aria-label="بحث">⌕</button>
+  </div>
+  <div class="searcharea" id="searchArea">
+    <input id="searchInput" placeholder="ابحث بالاسم أو رقم الزبون..." oninput="renderCustomers()">
+  </div>
+  <div class="ruler-decoration"></div>
+</header>
+
+<main>
+  <nav>
+    <button id="navCustomers" class="active" onclick="showPage('customers')">الزبائن</button>
+    <button id="navFavorites" onclick="showPage('favorites')">⭐ المميزين</button>
+    <button id="navNew" onclick="newCustomer()">＋ زبون جديد</button>
+    <button id="navSettings" onclick="showPage('settings')">⚙️ الإعدادات</button>
+  </nav>
+
+  <section id="customersPage">
+    <div class="panel">
+      <h2>دفتر الزبائن</h2>
+      <div class="small" id="count">عدد الزبائن: 0</div>
+    </div>
+    <div id="customerList"></div>
+  </section>
+
+  <section id="settingsPage" class="hidden">
+    <div class="panel">
+      <h2>⚙️ إعدادات الموقع</h2>
+      <div class="panel" id="identitySettings">
+        <h3>بيانات صاحب المحل</h3>
+        <p class="small">اكتب اسم الخياط واسم المحل مرة واحدة.</p>
+        <label for="tailorOwnerName">اسم الخياط</label>
+        <input id="tailorOwnerName" maxlength="50" placeholder="اسم الخياط">
+        <label for="tailorShopName">اسم المحل</label>
+        <input id="tailorShopName" maxlength="60" placeholder="اسم المحل">
+        <button class="primary save" id="saveIdentityButton" onclick="saveIdentity()">حفظ البيانات</button>
+        <p class="small" id="identityStatus"></p>
+      </div>
+      <div class="panel"><strong>المطوّر: علي أحمد علي</strong></div>
+      <h3>حماية حذف الزبائن</h3>
+      <p class="small" id="settingsPatternStatus">لم يتم ضبط نمط حماية بعد</p>
+      <button class="primary save" onclick="beginPatternChange()">ضبط أو تغيير نمط الحماية</button>
+      <h3 style="margin-top:22px">ألوان الموقع</h3>
+      <div id="themeChoices" class="theme-choices"></div>
+      <button class="save" onclick="showPage('customers')">رجوع للزبائن</button>
+    </div>
+  </section>
+
+  <section id="formPage" class="hidden">
+    <div class="panel">
+      <h2 id="formTitle">تسجيل زبون جديد</h2>
+      <div class="small">اسحب المقاسات بإصبعك بالعرض ←</div>
+
+      <h3>بيانات الزبون</h3>
+      <div class="formrow" id="identityFields"></div>
+
+      <h3>الحساب</h3>
+      <div class="formrow" style="margin-top:12px">
+        <div class="field">
+          <label>إجمالي الحساب</label>
+          <input id="total" type="number" min="0" inputmode="decimal" placeholder="0" oninput="updateBalance()">
+        </div>
+        <div class="field">
+          <label>المبلغ المدفوع</label>
+          <input id="paid" type="number" min="0" inputmode="decimal" placeholder="0" oninput="updateBalance()">
+        </div>
+        <div class="field">
+          <label>المتبقي</label>
+          <input id="balance" type="number" readonly placeholder="0">
+        </div>
+      </div>
+
+      <h3>المقاسات</h3>
+      <div class="formrow" id="fields"></div>
+
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px">
+        <input id="favorite" type="checkbox" style="width:20px">
+        ⭐ زبون مميز
+      </label>
+
+      <h3 style="margin-top:18px">طلبات الزبون والإضافات</h3>
+      <label for="extras">اكتب كل رغبات الزبون وتفاصيل الطلب هنا</label>
+      <textarea id="extras" maxlength="2000" placeholder="مثلاً: عايز جطان زيادة، تكلفة إضافية، تفاصيل خاصة في الكم أو الجلبية..."></textarea>
+
+      <button class="primary save" onclick="saveCustomer()">حفظ بيانات الزبون</button>
+      <button class="save" onclick="showPage('customers')" style="background:#edf1ed">رجوع للزبائن</button>
+    </div>
+  </section>
+</main>
+
+<div id="patternOverlay" class="pattern-overlay">
+  <div class="pattern-box">
+    <h2 id="patternTitle">🔐 نمط الحماية</h2>
+    <p id="patternHelp">اسحب إصبعك بين أربع نقاط أو أكثر لرسم النمط</p>
+    <svg id="patternSvg" viewBox="0 0 300 300" role="img" aria-label="شبكة رسم نمط الحماية">
+      <polyline id="patternLine" points="" fill="none" stroke="#b28b50" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="patternPoints"></g>
+    </svg>
+    <div id="patternStatus" class="pattern-status">ابدأ الرسم</div>
+    <button type="button" class="primary" onclick="finishPattern()">تأكيد الرسم</button>
+    <button type="button" onclick="resetPattern()">إعادة الرسم</button>
+    <button type="button" class="danger" onclick="closePattern()">إلغاء</button>
+  </div>
+</div>
+
+<footer>دفتر التسجيلات — دفتر الزبائن والمقاسات</footer>
+
+<script>
+
+const identityKey = "TailorShopIdentityV1";
+
+function getIdentity(){
+  try{
+    const d = JSON.parse(localStorage.getItem(identityKey) || "null");
+    if(d && typeof d.owner==="string" && typeof d.shop==="string" && d.owner.trim() && d.shop.trim()) return d;
+  }catch(e){}
+  return null;
+}
+
+function applyIdentity(){
+  const d = getIdentity();
+  if(!d) return;
+  document.getElementById("appBrandTitle").textContent = "✂ " + d.owner;
+  document.getElementById("appShopSubtitle").textContent = d.shop;
+  document.title = d.owner + " - " + d.shop;
+}
+
+function renderIdentitySettings(){
+  const owner = document.getElementById("tailorOwnerName");
+  const shop = document.getElementById("tailorShopName");
+  const button = document.getElementById("saveIdentityButton");
+  const status = document.getElementById("identityStatus");
+  const d = getIdentity();
+  if(d){
+    owner.value = d.owner;
+    shop.value = d.shop;
+    owner.disabled = true;
+    shop.disabled = true;
+    button.hidden = true;
+    status.textContent = "تم حفظ الاسم واسم المحل ولا يمكن تعديلهما من التطبيق.";
+  }
+}
+
+function saveIdentity(){
+  if(getIdentity()){
+    alert("تم حفظ البيانات من قبل.");
+    renderIdentitySettings();
+    return;
+  }
+  const owner = document.getElementById("tailorOwnerName").value.trim();
+  const shop = document.getElementById("tailorShopName").value.trim();
+  if(!owner || !shop){
+    alert("اكتب اسم الخياط واسم المحل أولاً.");
+    return;
+  }
+  try{
+    localStorage.setItem(identityKey, JSON.stringify({owner, shop}));
+  }catch(e){
+    alert("تعذر حفظ البيانات في المتصفح.");
+    return;
+  }
+  applyIdentity();
+  renderIdentitySettings();
+  alert("تم حفظ البيانات.");
+}
+
+const storageKey = "AnasTailorCustomers";
+const measurements = [
+  ["sleeveWidth","وسع الكم"],
+  ["sleeveLength","طول الكم"],
+  ["shoulders","عرض الأكتاف"],
+  ["garmentWidth","وسع الجلبية"],
+  ["garmentLength","طول الجلبية"],
+  ["robeLength","طول الجبة"],
+  ["stoneLength","طول الحجر"]
+];
+let customers = [];
+let editingId = null;
+let pendingDeleteId = null;
+let enteredPattern = [];
+let currentListMode = "customers";
+
+try {
+  customers = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  if(!Array.isArray(customers)) customers = [];
+} catch(e) { customers = []; }
+
+function persist(){
+  try {
+    localStorage.setItem(storageKey,JSON.stringify(customers));
+    return true;
+  } catch(e) {
+    alert("تعذر حفظ البيانات في المتصفح. افتح الموقع في Chrome العادي وليس التصفح الخفي، وتأكد أن مساحة الهاتف متاحة.\n\nالسبب: " + e.message);
+    return false;
+  }
+}
+function toggleSearch(){
+  document.getElementById("searchArea").classList.toggle("show");
+  document.getElementById("searchInput").focus();
+}
+function showPage(page){
+  if(page==="customers" || page==="favorites") currentListMode=page;
+  document.getElementById("customersPage").classList.toggle("hidden",page!=="customers" && page!=="favorites");
+  document.getElementById("formPage").classList.toggle("hidden",page!=="form");
+  document.getElementById("settingsPage").classList.toggle("hidden",page!=="settings");
+  document.getElementById("navCustomers").classList.toggle("active",page==="customers");
+  document.getElementById("navFavorites").classList.toggle("active",page==="favorites");
+  document.getElementById("navNew").classList.toggle("active",page==="form");
+  document.getElementById("navSettings").classList.toggle("active",page==="settings");
+  if(page==="customers" || page==="favorites") renderCustomers();
+  if(page==="settings"){renderThemeChoices();renderIdentitySettings();}
+}
+
+function buildFields(){
+  const identity=document.getElementById("identityFields");
+  const container=document.getElementById("fields");
+  identity.innerHTML="";
+  container.innerHTML="";
+
+  const identityItems=[
+    ["number","رقم الزبون","number"],
+    ["name","الاسم الكامل","text"]
+  ];
+
+  function addField(parent,id,label,type){
+    const box=document.createElement("div");
+    box.className="field"+(id==="name"?" name":"");
+    const lab=document.createElement("label");
+    lab.textContent=label;
+    const input=document.createElement("input");
+    input.id="f_"+id;
+    input.type=type;
+    input.placeholder=id==="number"?"تلقائي":label;
+    if(type==="number"){
+      input.inputMode="decimal";
+      input.min="0";
+    }
+    if(id==="number") input.readOnly=true;
+    box.append(lab,input);
+    parent.append(box);
+  }
+
+  identityItems.forEach(([id,label,type])=>{
+    addField(identity,id,label,type);
+  });
+
+  measurements.forEach(([id,label])=>{
+    addField(container,id,label,"number");
+  });
+}
+function nextNumber(){
+  return String(Math.max(0,...customers.map(c=>Number(c.number)||0))+1).padStart(3,"0");
+}
+function newCustomer(){
+  editingId=null;
+  buildFields();
+  document.getElementById("formTitle").textContent="تسجيل زبون جديد";
+  document.getElementById("f_number").value=nextNumber();
+  document.getElementById("extras").value="";
+  document.getElementById("total").value="";
+  document.getElementById("paid").value="";
+  document.getElementById("balance").value="";
+  document.getElementById("favorite").checked=false;
+  showPage("form");
+}
+function updateBalance(){
+  const total=Number(document.getElementById("total").value)||0;
+  const paid=Number(document.getElementById("paid").value)||0;
+  document.getElementById("balance").value=Math.max(0,total-paid);
+}
+function saveCustomer(){
+  const number=document.getElementById("f_number").value;
+  const name=document.getElementById("f_name").value.trim();
+  if(!name){alert("اكتب اسم الزبون الأول");return;}
+  const data={
+    id:editingId||Date.now(),
+    number,name,
+    measurements:{},
+    extras:document.getElementById("extras").value.trim(),
+    total:Number(document.getElementById("total").value)||0,
+    paid:Number(document.getElementById("paid").value)||0,
+    favorite:document.getElementById("favorite").checked
+  };
+  measurements.forEach(([id])=>{
+    data.measurements[id]=document.getElementById("f_"+id).value;
+  });
+  data.balance=Math.max(0,data.total-data.paid);
+  if(editingId){
+    const index=customers.findIndex(c=>c.id===editingId);
+    if(index>=0) customers[index]=data;
+  }else customers.push(data);
+  if(!persist()) return;
+  alert("تم حفظ بيانات الزبون بنجاح");
+  showPage("customers");
+}
+function editCustomer(id){
+  const c=customers.find(x=>x.id===id);
+  if(!c)return;
+  editingId=id;
+  buildFields();
+  document.getElementById("formTitle").textContent="تعديل بيانات الزبون";
+  document.getElementById("f_number").value=c.number;
+  document.getElementById("f_name").value=c.name;
+  measurements.forEach(([key])=>{
+    document.getElementById("f_"+key).value=c.measurements?.[key]||"";
+  });
+  document.getElementById("extras").value=c.extras||"";
+  document.getElementById("total").value=c.total||"";
+  document.getElementById("paid").value=c.paid||"";
+  document.getElementById("balance").value=c.balance||0;
+  document.getElementById("favorite").checked=!!c.favorite;
+  showPage("form");
+}
+
+const patternKey="AnasTailorPatternV1";
+const themeKey="AnasTailorThemeV1";
+let patternMode="delete", patternStage="", patternFirst=[], patternNow=[];
+let pendingPatternValue=null, patternDrawing=false;
+
+function getSavedPattern(){
+  try{
+    const p=JSON.parse(localStorage.getItem(patternKey)||"null");
+    return Array.isArray(p)&&p.length>=4?p:null;
+  }catch(e){return null;}
+}
+function makePatternGrid(){
+  const g=document.getElementById("patternPoints");
+  g.innerHTML="";
+  for(let i=1;i<=9;i++){
+    const x=50+((i-1)%3)*100;
+    const y=50+Math.floor((i-1)/3)*100;
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",x);
+    c.setAttribute("cy",y);
+    c.setAttribute("r",13);
+    c.dataset.point=i;
+    g.append(c);
+  }
+}
+function resetPattern(){
+  patternNow=[];
+  document.getElementById("patternLine").setAttribute("points","");
+  document.querySelectorAll("#patternPoints circle").forEach(c=>c.classList.remove("active"));
+  document.getElementById("patternStatus").textContent="ابدأ الرسم";
+}
+function pointFromEvent(e){
+  const svg=document.getElementById("patternSvg");
+  const r=svg.getBoundingClientRect();
+  const x=(e.clientX-r.left)*300/r.width, y=(e.clientY-r.top)*300/r.height;
+  let best=0,dist=Infinity;
+  for(let i=1;i<=9;i++){
+    const px=50+((i-1)%3)*100,py=50+Math.floor((i-1)/3)*100;
+    const d=Math.hypot(x-px,y-py);
+    if(d<dist){dist=d;best=i;}
+  }
+  return dist<29?best:0;
+}
+function addPatternPoint(n){
+  if(!n||patternNow.includes(n))return;
+  patternNow.push(n);
+  const pts=patternNow.map(i=>`${50+((i-1)%3)*100},${50+Math.floor((i-1)/3)*100}`).join(" ");
+  document.getElementById("patternLine").setAttribute("points",pts);
+  const c=document.querySelector(`#patternPoints circle[data-point="${n}"]`);
+  if(c)c.classList.add("active");
+  document.getElementById("patternStatus").textContent=patternNow.length+" نقاط";
+}
+function startPattern(e){
+  if(e.target.closest("text"))return;
+  patternDrawing=true;
+  document.getElementById("patternSvg").setPointerCapture(e.pointerId);
+  addPatternPoint(pointFromEvent(e));
+}
+function movePattern(e){if(patternDrawing)addPatternPoint(pointFromEvent(e));}
+function stopPattern(){patternDrawing=false;}
+function openPattern(title,help){
+  document.getElementById("patternTitle").textContent=title;
+  document.getElementById("patternHelp").textContent=help;
+  resetPattern();
+  document.getElementById("patternOverlay").style.display="flex";
+}
+function closePattern(){
+  document.getElementById("patternOverlay").style.display="none";
+  pendingDeleteId=null;pendingPatternValue=null;patternStage="";
+  resetPattern();
+}
+function deleteCustomer(id){
+  if(!getSavedPattern()){
+    alert("اضبط نمط الحماية أولاً من الإعدادات");
+    showPage("settings");return;
+  }
+  pendingDeleteId=id;patternMode="delete";
+  openPattern("🔐 تأكيد حذف الزبون","ارسم نمط الحماية بالسحب على النقاط");
+}
+function beginPatternChange(){
+  const saved=getSavedPattern();
+  if(saved){
+    patternMode="change-old";
+    patternStage="old";
+    patternFirst=[];
+    openPattern("تعديل رمز الحماية","ارسم رمز الحماية القديم أولاً");
+  }else{
+    patternMode="setup";
+    patternStage="new1";
+    patternFirst=[];
+    openPattern("إنشاء رمز الحماية","ارسم الرمز الجديد باستخدام أربع نقاط أو أكثر");
+  }
+}
+function patternMatches(drawn,saved){
+  if(!Array.isArray(saved) || drawn.length!==saved.length) return false;
+  const same=drawn.every((v,i)=>v===saved[i]);
+  const reverse=drawn.every((v,i)=>v===saved[saved.length-1-i]);
+  return same || reverse;
+}
+function finishPattern(){
+  const drawn=patternNow.slice();
+  if(drawn.length<4){alert("ارسم أربع نقاط على الأقل");return;}
+  if(patternMode==="delete"){
+    const saved=getSavedPattern();
+    if(!patternMatches(drawn,saved)){
+      alert("النمط غير صحيح");resetPattern();return;
+    }
+    const id=pendingDeleteId;closePattern();
+    if(!confirm("هل تريد حذف الزبون نهائياً؟"))return;
+    customers=customers.filter(c=>c.id!==id);
+    if(persist())renderCustomers();
+    return;
+  }
+  if(patternMode==="change-old"){
+    if(!patternMatches(drawn,getSavedPattern())){
+      alert("النمط القديم غير صحيح");resetPattern();return;
+    }
+    patternMode="change-new";patternStage="new1";
+    openPattern("اكتب الرمز الجديد","ارسم رمزاً جديداً من أربع نقاط أو أكثر");return;
+  }
+  if(patternStage==="new1"){
+    patternFirst=drawn;patternStage="new2";
+    openPattern("تأكيد الرمز الجديد","أعد رسم الرمز نفسه للتأكيد");return;
+  }
+  if(patternStage==="new2"){
+    if(JSON.stringify(drawn)!==JSON.stringify(patternFirst)){
+      alert("الرسم غير متطابق، حاول مرة أخرى");patternStage="new1";patternFirst=[];
+      openPattern("اكتب الرمز الجديد","الرسم غير متطابق، حاول مرة أخرى");return;
+    }
+    localStorage.setItem(patternKey,JSON.stringify(drawn));
+    closePattern();
+    alert("تم حفظ نمط الحماية بنجاح");
+    showPage("settings");
+  }
+}
+function renderThemeChoices(){
+  const themes=[
+      ["black","أسود","#3B3B3B"],
+      ["white","أبيض","#F7F5EF"],
+      ["brown","بني محروق","#5B3828"],
+      ["lightbrown","بني فاتح","#C18B5A"],
+      ["yellowbrown","أصفر شمسي","#F2C94C"]
+    ];
+  const box=document.getElementById("themeChoices");box.innerHTML="";
+  themes.forEach(([id,name,color])=>{
+    const b=document.createElement("button");b.className="theme-choice";
+    b.innerHTML=`<span class="theme-swatch" style="background:${color}"></span>${name}`;
+    b.onclick=()=>{localStorage.setItem(themeKey,id);applyTheme();};
+    box.append(b);
+  });
+  document.getElementById("settingsPatternStatus").textContent=getSavedPattern()?"نمط الحماية مضبوط ✓":"لم يتم ضبط نمط حماية بعد";
+}
+function applyTheme(){
+  const allowed=["black","white","brown","lightbrown","yellowbrown"];let t=localStorage.getItem(themeKey)||"black";if(!allowed.includes(t)){t="black";localStorage.setItem(themeKey,t);}
+  document.body.dataset.theme=t;
+}
+document.getElementById("patternSvg").addEventListener("pointerdown",startPattern);
+document.getElementById("patternSvg").addEventListener("pointermove",movePattern);
+document.getElementById("patternSvg").addEventListener("pointerup",stopPattern);
+document.getElementById("patternSvg").addEventListener("pointercancel",stopPattern);
+makePatternGrid();
+applyTheme();
+applyIdentity();
+
+function renderCustomers(){
+  const list=document.getElementById("customerList");
+  const query=(document.getElementById("searchInput").value||"").trim().toLowerCase();
+  const filtered=customers.filter(c=>{
+    const matchesSearch=c.name.toLowerCase().includes(query)||String(c.number).includes(query);
+    const matchesMode=currentListMode==="favorites"?!!c.favorite:true;
+    return matchesSearch && matchesMode;
+  });
+  document.querySelector("#customersPage h2").textContent=
+    currentListMode==="favorites"?"⭐ الزبائن المميزون":"دفتر الزبائن";
+  document.getElementById("count").textContent=
+    (currentListMode==="favorites"?"عدد المميزين: ":"عدد الزبائن: ")+filtered.length;
+  list.innerHTML="";
+  if(!filtered.length){
+    list.innerHTML='<div class="panel empty">لا يوجد زبائن في هذا القسم</div>';
+    return;
+  }
+  filtered.forEach(c=>{
+    const card=document.createElement("div");
+    card.className="customer";
+    const head=document.createElement("div");
+    head.className="customerhead";
+    const title=document.createElement("strong");
+    title.textContent=(c.favorite?"⭐ ":"")+c.number+" — "+c.name;
+    const status=document.createElement("span");
+    status.className="status";
+    status.textContent=c.balance>0?"متبقي "+c.balance+" ج":"الحساب مدفوع";
+    head.append(title,status);
+    card.append(head);
+    const row=document.createElement("div");
+    row.className="horizontal";
+    const cells=[
+      ["الإجمالي",c.total],["المدفوع",c.paid],["المتبقي",c.balance],
+      ...measurements.map(([key,label])=>[label,c.measurements?.[key]||"—"])
+    ];
+    cells.forEach(([label,value])=>{
+      const cell=document.createElement("div");
+      cell.className="cell";
+      const lab=document.createElement("label");lab.textContent=label;
+      const val=document.createElement("strong");val.textContent=value||"—";
+      cell.append(lab,val);row.append(cell);
+    });
+    card.append(row);
+    if(c.extras){
+      const extra=document.createElement("div");
+      extra.className="small";
+      extra.textContent="الإضافات: "+c.extras;
+      card.append(extra);
+    }
+    const actions=document.createElement("div");
+    actions.className="actions";
+    const edit=document.createElement("button");edit.textContent="تعديل / طلب جديد";edit.className="primary";edit.onclick=()=>editCustomer(c.id);
+    const del=document.createElement("button");del.textContent="حذف";del.className="danger";del.onclick=()=>deleteCustomer(c.id);
+    actions.append(edit,del);card.append(actions);
+    list.append(card);
+  });
+}
+buildFields();
+renderCustomers();
+</script>
+
+<style>
+#tailorSplashScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#tailorSplashScreen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+</style>
+<div id="tailorSplashScreen">
+  <img src="images/tailor-home.png" alt="دفتر معلومات الخياط">
+</div>
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    const splash = document.getElementById('tailorSplashScreen');
+    if (splash) splash.remove();
+  }, 3000);
+});
+</script>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(console.error);
+  });
+}
+</script>
+
+</body>
+</html>
