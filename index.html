@@ -544,11 +544,28 @@ function saveCustomer(){
     data.measurements[id]=document.getElementById("f_"+id).value;
   });
   data.balance=Math.max(0,data.total-data.paid);
+
+  let index=-1;
+  let previous=null;
+
   if(editingId){
-    const index=customers.findIndex(c=>c.id===editingId);
-    if(index>=0) customers[index]=data;
-  }else customers.push(data);
-  if(!persist()) return;
+    index=customers.findIndex(c=>c.id===editingId);
+    if(index<0){
+      alert("الزبون غير موجود، لم يتم حفظ التعديل");
+      return;
+    }
+    previous=customers[index];
+    customers[index]=data;
+  }else{
+    customers.push(data);
+  }
+
+  if(!persist()){
+    if(editingId) customers[index]=previous;
+    else customers.pop();
+    return;
+  }
+
   alert("تم حفظ بيانات الزبون بنجاح");
   showPage("customers");
 }
@@ -786,7 +803,7 @@ function renderCustomers(){
     }
     const actions=document.createElement("div");
     actions.className="actions";
-    const edit=document.createElement("button");edit.textContent="تعديل / طلب جديد";edit.className="primary";edit.onclick=()=>editCustomer(c.id);
+    const edit=document.createElement("button");edit.textContent="تعديل البيانات";edit.className="primary";edit.onclick=()=>editCustomer(c.id);
     const del=document.createElement("button");del.textContent="حذف";del.className="danger";del.onclick=()=>deleteCustomer(c.id);
     actions.append(edit,del);card.append(actions);
     list.append(card);
